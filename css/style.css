@@ -7,6 +7,7 @@
   --black: #0A0A0A;
   --blue: #007BA7;
   --rose: #FF2D95;
+  --violet: #7C5CFF;
 
   /* tints derived from the palette (for contrast on dark backgrounds) */
   --blue-soft: #4DB8DE;
@@ -18,7 +19,7 @@
   --text: #EAF0F4;
   --text-muted: #9AA8B2;
 
-  --grad: linear-gradient(135deg, var(--blue), var(--rose));
+  --grad: linear-gradient(135deg, var(--blue), var(--violet) 52%, var(--rose));
   --glow-blue: 0 0 24px rgba(0, 123, 167, 0.35);
   --glow-rose: 0 0 24px rgba(255, 45, 149, 0.3);
 
@@ -159,9 +160,19 @@ button { font: inherit; cursor: pointer; }
   display: flex; align-items: center; padding: calc(var(--nav-h) + 40px) 0 80px; overflow: hidden;
   isolation: isolate;
 }
+.hero-bg {
+  position: absolute; inset: -4%; z-index: -3; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10, 10, 10, .93) 0%, rgba(10, 10, 10, .72) 42%, rgba(10, 10, 10, .38) 100%),
+    linear-gradient(180deg, rgba(10, 10, 10, .55) 0%, transparent 28%, transparent 68%, var(--black) 100%),
+    url("../images/bg.png") center / cover no-repeat;
+  translate: var(--bgx, 0) var(--bgy, 0);
+  animation: bg-drift 24s ease-in-out infinite alternate;
+}
+@keyframes bg-drift { from { scale: 1; } to { scale: 1.07; } }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .9; }
 .hero-glow { position: absolute; z-index: -2; border-radius: 50%; filter: blur(110px); opacity: .22; pointer-events: none; }
-.hero-glow-blue { width: 520px; height: 520px; background: var(--blue); top: -120px; left: -140px; }
+.hero-glow-blue { width: 520px; height: 520px; background: var(--violet); top: -120px; left: -140px; }
 .hero-glow-rose { width: 420px; height: 420px; background: var(--rose); bottom: -120px; right: -100px; opacity: .16; }
 
 .hero-inner { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 56px; }
@@ -569,3 +580,17 @@ button { font: inherit; cursor: pointer; }
   .reveal-left, .reveal-right, .reveal-zoom, .split-word > span { transform: none !important; }
   .scroll-progress { display: none; }
 }
+
+/* ---------- Experience: latest badge ---------- */
+.timeline-item-latest { border-color: var(--border-strong); }
+.timeline-item-latest::before { background: var(--rose); }
+.timeline-badge {
+  position: absolute; top: 20px; right: 20px; padding: 4px 10px; border-radius: 999px;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: 1px; text-transform: uppercase; color: #fff;
+  background: var(--grad); box-shadow: var(--glow-rose);
+}
+
+/* ---------- Certificates: groups ---------- */
+.cert-group-title { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; margin: 0 0 22px; }
+.cert-group-title .icon { color: var(--rose); }
+.cert-grid + .cert-group-title { margin-top: 56px; }

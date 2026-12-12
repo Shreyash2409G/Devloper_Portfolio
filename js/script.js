@@ -384,6 +384,7 @@
   const hero = $('.hero');
   const heroInner = $('.hero-inner');
   const heroPhoto = $('.hero-photo');
+  const heroBg = $('.hero-bg');
   const glowB = $('.hero-glow-blue');
   const glowR = $('.hero-glow-rose');
   const timelines = $$('.timeline');
@@ -414,6 +415,7 @@
       const fade = clamp(1 - sy / (hero.offsetHeight * 0.85), 0, 1);
       if (heroInner) { heroInner.style.translate = `0 ${(sy * 0.14).toFixed(1)}px`; heroInner.style.opacity = fade.toFixed(3); }
       if (heroPhoto) heroPhoto.style.translate = `${(mouseN.cx * -26).toFixed(1)}px ${(mouseN.cy * -26 - sy * 0.05).toFixed(1)}px`;
+      if (heroBg) { heroBg.style.setProperty('--bgx', `${(mouseN.cx * -22).toFixed(1)}px`); heroBg.style.setProperty('--bgy', `${(mouseN.cy * -22 + sy * 0.12).toFixed(1)}px`); }
       if (glowB) glowB.style.translate = `${(mouseN.cx * 60).toFixed(1)}px ${(mouseN.cy * 60 + sy * 0.22).toFixed(1)}px`;
       if (glowR) glowR.style.translate = `${(mouseN.cx * -50).toFixed(1)}px ${(mouseN.cy * -50 + sy * 0.1).toFixed(1)}px`;
       parallaxRaf = heroVisible ? requestAnimationFrame(applyParallax) : null;
