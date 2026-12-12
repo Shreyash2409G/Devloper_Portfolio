@@ -17,6 +17,7 @@
   <meta name="twitter:card" content="summary">
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0A'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='700' text-anchor='middle' fill='%23FF2D95'%3ESG%3C/text%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="images/profile.jpg" fetchpriority="high">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -261,7 +262,7 @@
       <!-- Project 1 -->
       <article class="project-card glass project-featured reveal">
         <div class="project-media">
-          <img src="images/projects/jobhub.png" alt="Screenshot of the JobHub job portal web application" width="1200" height="750" loading="lazy" data-fallback="JobHub Job Portal">
+          <img src="images/projects/jobhub.png" alt="Screenshot of the JobHub job portal web application" width="1200" height="750" loading="lazy" decoding="async" data-fallback="JobHub Job Portal">
         </div>
         <div class="project-body">
           <p class="project-tag project-tag-rose">Full-Stack Project</p>
@@ -290,7 +291,7 @@
       <!-- Project 2 -->
       <article class="project-card glass project-featured reveal">
         <div class="project-media">
-          <img src="images/projects/tech-shop.png" alt="Screenshot of the MacBook Product Landing Page and Tech Shop project" width="1200" height="750" loading="lazy" data-fallback="MacBook Landing Page &amp; Tech Shop">
+          <img src="images/projects/tech-shop.png" alt="Screenshot of the MacBook Product Landing Page and Tech Shop project" width="1200" height="750" loading="lazy" decoding="async" data-fallback="MacBook Landing Page &amp; Tech Shop">
         </div>
         <div class="project-body">
           <p class="project-tag">Main Project · Final Year</p>
@@ -399,7 +400,7 @@
     <div class="cert-grid">
       <article class="cert-card glass reveal">
         <a class="cert-thumb" href="images/certificates/buildview-experience-letter.png" target="_blank" rel="noopener" aria-label="View BuildView experience letter (opens in new tab)">
-          <img src="images/certificates/buildview-experience-letter.png" alt="BuildView experience letter for Shreyash Gurav, Frontend Developer Intern" loading="lazy" width="620" height="877">
+          <img src="images/certificates/buildview-experience-letter.png" alt="BuildView experience letter for Shreyash Gurav, Frontend Developer Intern" loading="lazy" decoding="async" width="620" height="877">
         </a>
         <div class="cert-body">
           <p class="cert-year">Apr 2026 – Oct 2026</p>
@@ -414,7 +415,7 @@
 
       <article class="cert-card glass reveal">
         <a class="cert-thumb" href="images/certificates/codeshape-frontend-internship.jpg" target="_blank" rel="noopener" aria-label="View Codeshape internship certificate (opens in new tab)">
-          <img src="images/certificates/codeshape-frontend-internship.jpg" alt="Codeshape IT Solution Frontend Developer Internship certificate" loading="lazy" width="620" height="877">
+          <img src="images/certificates/codeshape-frontend-internship.jpg" alt="Codeshape IT Solution Frontend Developer Internship certificate" loading="lazy" decoding="async" width="620" height="877">
         </a>
         <div class="cert-body">
           <p class="cert-year">2025</p>
@@ -429,7 +430,7 @@
 
       <article class="cert-card glass reveal">
         <a class="cert-thumb" href="images/certificates/manisha-it-center.jpg" target="_blank" rel="noopener" aria-label="View Manisha IT Center internship certificate (opens in new tab)">
-          <img src="images/certificates/manisha-it-center.jpg" alt="Manisha IT Center on-job training internship certificate" loading="lazy" width="437" height="626">
+          <img src="images/certificates/manisha-it-center.jpg" alt="Manisha IT Center on-job training internship certificate" loading="lazy" decoding="async" width="437" height="626">
         </a>
         <div class="cert-body">
           <p class="cert-year">2025 – 2026</p>
@@ -447,7 +448,7 @@
     <div class="cert-grid">
       <article class="cert-card glass reveal">
         <a class="cert-thumb" href="images/certificates/AngularPDF.jpg" target="_blank" rel="noopener" aria-label="View Udemy Angular certificate (opens in new tab)">
-          <img src="images/certificates/AngularPDF.jpg" alt="Udemy certificate of completion for Angular - The Complete Guide, awarded to Shreyash Gurav" loading="lazy" width="1600" height="1190">
+          <img src="images/certificates/AngularPDF.jpg" alt="Udemy certificate of completion for Angular - The Complete Guide, awarded to Shreyash Gurav" loading="lazy" decoding="async" width="1600" height="1190">
         </a>
         <div class="cert-body">
           <p class="cert-year">Oct 2026</p>
@@ -625,6 +626,6 @@
 
 <button class="to-top" id="to-top" aria-label="Back to top"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
 
-<script src="js/script.js"></script>
+<script src="js/script.js" defer></script>
 </body>
 </html>

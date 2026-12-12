@@ -77,31 +77,8 @@
     sections.forEach((s) => spy.observe(s));
   }
 
-  /* ---------- Scroll reveal (+ staggered skill badges) ---------- */
-  $$('.skill-card .badge').forEach((b, i, all) => {
-    // stagger resets per card
-    const siblings = $$('.badge', b.closest('.skill-card'));
-    b.style.setProperty('--i', siblings.indexOf(b));
-  });
-
-  const revealEls = $$('.reveal');
-  if ('IntersectionObserver' in window && !prefersReducedMotion) {
-    const io = new IntersectionObserver((entries, obs) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    revealEls.forEach((el, i) => {
-      // small stagger for hero items present on load
-      if (el.closest('.hero')) el.style.transitionDelay = `${Math.min(i, 8) * 90}ms`;
-      io.observe(el);
-    });
-  } else {
-    revealEls.forEach((el) => el.classList.add('visible'));
-  }
+  /* ---------- Content shows instantly (no hidden-until-scroll animations) ---------- */
+  $$('.reveal').forEach((el) => el.classList.add('visible'));
 
   /* ---------- Typing effect (hero) ---------- */
   const typedEl = $('#typed');
@@ -142,18 +119,18 @@
 
   /* ---------- Hero background: subtle network of nodes (canvas) ---------- */
   const canvas = $('#hero-canvas');
-  if (canvas && !prefersReducedMotion) {
+  if (canvas && !prefersReducedMotion && window.innerWidth > 760) {
     const ctx = canvas.getContext('2d');
     let w = 0, h = 0, dpr = 1, nodes = [], rafId = null, running = false;
     const BLUE = '0, 123, 167';
     const ROSE = '255, 45, 149';
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = 1;
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(18, Math.min(60, Math.floor((w * h) / 24000)));
+      const count = Math.max(14, Math.min(38, Math.floor((w * h) / 32000)));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * w, y: Math.random() * h,
         vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28,
@@ -174,7 +151,7 @@
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      const maxD = 140;
+      const maxD = 120;
       const mR = 170;
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
@@ -287,94 +264,6 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  /* ---------- Directional reveals + stagger ---------- */
-  const addClass = (sel, cls) => $$(sel).forEach((el) => el.classList.add(cls));
-  addClass('.about-text', 'reveal-left');
-  addClass('.career-card', 'reveal-right');
-  addClass('.contact-list', 'reveal-left');
-  addClass('.contact-form', 'reveal-right');
-  $$('.timeline-col').forEach((col, i) => $$('.timeline-item', col).forEach((el) => el.classList.add(i === 0 ? 'reveal-left' : 'reveal-right')));
-  ['.projects-grid .project-card', '.cert-grid .cert-card', '.connect-grid .connect-card'].forEach((sel) =>
-    $$(sel).forEach((el, i) => el.classList.add(i % 2 === 0 ? 'reveal-left' : 'reveal-right')));
-  addClass('.service-card', 'reveal-zoom');
-  addClass('.skill-card', 'reveal-zoom');
-  addClass('.resume-card', 'reveal-zoom');
-
-  ['.skills-grid', '.services-grid'].forEach((sel) => {
-    const grid = $(sel);
-    if (grid) Array.from(grid.children).forEach((c, i) => { c.style.transitionDelay = `${(i % 3) * 110}ms`; });
-  });
-
-  // After the entrance transition ends, drop the slow transition/delay so hover & tilt feel snappy
-  document.addEventListener('transitionend', (e) => {
-    const el = e.target;
-    if (el.classList && el.classList.contains('reveal') && e.propertyName === 'transform') {
-      el.classList.add('done');
-      el.style.transitionDelay = '';
-    }
-  });
-
-  /* ---------- Split section titles into rising words ---------- */
-  if (!reduce) {
-    let wordIndex = 0;
-    const makeWord = (text, gradient) => {
-      const outer = document.createElement('span');
-      outer.className = 'split-word';
-      const inner = document.createElement('span');
-      if (gradient) inner.className = 'gradient-text';
-      inner.textContent = text;
-      outer.style.setProperty('--w', wordIndex++);
-      inner.style.setProperty('--w', 0);
-      outer.appendChild(inner);
-      return outer;
-    };
-    $$('.section-title').forEach((title) => {
-      wordIndex = 0;
-      const label = title.textContent.replace(/\s+/g, ' ').trim();
-      const frag = document.createDocumentFragment();
-      Array.from(title.childNodes).forEach((node) => {
-        const gradient = node.nodeType === 1 && node.classList.contains('gradient-text');
-        const words = node.textContent.split(/\s+/).filter(Boolean);
-        const hadLeadSpace = /^\s/.test(node.textContent);
-        if (hadLeadSpace) frag.appendChild(document.createTextNode(' '));
-        words.forEach((wd, i) => {
-          frag.appendChild(makeWord(wd, gradient));
-          if (i < words.length - 1) frag.appendChild(document.createTextNode(' '));
-        });
-        if (/\s$/.test(node.textContent)) frag.appendChild(document.createTextNode(' '));
-      });
-      title.setAttribute('aria-label', label);
-      title.textContent = '';
-      title.appendChild(frag);
-      $$('.split-word', title).forEach((w) => w.setAttribute('aria-hidden', 'true'));
-    });
-  }
-
-  /* ---------- Section kicker: "decrypt" scramble when revealed ---------- */
-  if (!reduce && 'IntersectionObserver' in window) {
-    const glyphs = '01<>/{}[]#*+=_';
-    const scramble = (el) => {
-      const original = el.textContent;
-      el.textContent = '';
-      const sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = original;
-      const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
-      el.append(sr, vis);
-      const start = performance.now(); const dur = 800;
-      const step = (now) => {
-        const t = clamp((now - start) / dur, 0, 1);
-        const fixed = Math.floor(t * original.length);
-        vis.textContent = original.split('').map((ch, i) =>
-          (ch === ' ' || ch === '/' || i < fixed) ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
-        if (t < 1) requestAnimationFrame(step); else vis.textContent = original;
-      };
-      requestAnimationFrame(step);
-    };
-    const kio = new IntersectionObserver((entries, obs) => entries.forEach((en) => {
-      if (en.isIntersecting) { scramble(en.target); obs.unobserve(en.target); }
-    }), { threshold: 0.6 });
-    $$('.section-kicker').forEach((k) => kio.observe(k));
-  }
-
   /* ---------- Scroll progress + timeline draw + hero parallax ---------- */
   const bar = document.createElement('div');
   bar.className = 'scroll-progress';
@@ -389,7 +278,7 @@
   const glowR = $('.hero-glow-rose');
   const timelines = $$('.timeline');
   const mouseN = { tx: 0, ty: 0, cx: 0, cy: 0 };   // normalized -0.5..0.5
-  let sy = 0, scrollTick = false, heroVisible = true, parallaxRaf = null;
+  let sy = 0, lastSy = -1, scrollTick = false, heroVisible = true, parallaxRaf = null, kickParallax = null;
 
   const updateScroll = () => {
     scrollTick = false;
@@ -404,7 +293,7 @@
       $$('.timeline-item', tl).forEach((it) => it.classList.toggle('reached', it.getBoundingClientRect().top < vh * 0.72));
     });
   };
-  window.addEventListener('scroll', () => { if (!scrollTick) { scrollTick = true; requestAnimationFrame(updateScroll); } }, { passive: true });
+  window.addEventListener('scroll', () => { if (!scrollTick) { scrollTick = true; requestAnimationFrame(updateScroll); } if (kickParallax) kickParallax(); }, { passive: true });
   window.addEventListener('resize', updateScroll);
   updateScroll();
 
@@ -418,13 +307,17 @@
       if (heroBg) { heroBg.style.setProperty('--bgx', `${(mouseN.cx * -22).toFixed(1)}px`); heroBg.style.setProperty('--bgy', `${(mouseN.cy * -22 + sy * 0.12).toFixed(1)}px`); }
       if (glowB) glowB.style.translate = `${(mouseN.cx * 60).toFixed(1)}px ${(mouseN.cy * 60 + sy * 0.22).toFixed(1)}px`;
       if (glowR) glowR.style.translate = `${(mouseN.cx * -50).toFixed(1)}px ${(mouseN.cy * -50 + sy * 0.1).toFixed(1)}px`;
-      parallaxRaf = heroVisible ? requestAnimationFrame(applyParallax) : null;
+      const settled = Math.abs(mouseN.tx - mouseN.cx) < 0.0008 && Math.abs(mouseN.ty - mouseN.cy) < 0.0008 && sy === lastSy;
+      lastSy = sy;
+      parallaxRaf = (heroVisible && !settled) ? requestAnimationFrame(applyParallax) : null;
     };
     const startParallax = () => { if (!parallaxRaf) parallaxRaf = requestAnimationFrame(applyParallax); };
+    kickParallax = startParallax;
     if (finePointer) {
       hero.addEventListener('mousemove', (e) => {
         mouseN.tx = e.clientX / window.innerWidth - 0.5;
         mouseN.ty = e.clientY / window.innerHeight - 0.5;
+        startParallax();
       }, { passive: true });
       hero.addEventListener('mouseleave', () => { mouseN.tx = mouseN.ty = 0; });
     }
@@ -436,28 +329,6 @@
 
   /* ---------- Everything below is for mouse devices only ---------- */
   if (!finePointer || reduce) return;
-
-  /* ---------- Card spotlight + 3D tilt ---------- */
-  $$('.skill-card, .project-card, .service-card, .cert-card, .connect-card').forEach((c) => c.classList.add('tilt'));
-  $$('.glass').forEach((card) => {
-    const tilt = card.classList.contains('tilt');
-    const max = card.classList.contains('project-card') ? 3 : 6;
-    card.addEventListener('mouseenter', () => { card.style.setProperty('--spot', 1); if (tilt) card.style.setProperty('--ty', '-6px'); });
-    card.addEventListener('mousemove', (e) => {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      card.style.setProperty('--mx', x + 'px');
-      card.style.setProperty('--my', y + 'px');
-      if (tilt) {
-        card.style.setProperty('--ry', ((x / r.width - 0.5) * max * 2).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', (-(y / r.height - 0.5) * max * 2).toFixed(2) + 'deg');
-      }
-    }, { passive: true });
-    card.addEventListener('mouseleave', () => {
-      card.style.setProperty('--spot', 0);
-      if (tilt) { card.style.setProperty('--ty', '0px'); card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); }
-    });
-  });
 
   /* ---------- Magnetic buttons + ripple ---------- */
   $$('.btn, .icon-btn, .logo-mark').forEach((el) => {
@@ -530,7 +401,7 @@
     if (first) { first = false; rx = mx; ry = my; lastX = mx; lastY = my; }
     document.documentElement.classList.add('cursor-on');
     const dx = mx - lastX, dy = my - lastY;
-    if (dx * dx + dy * dy > 49 && particles.length < 36) {
+    if (dx * dx + dy * dy > 49 && particles.length < 18) {
       particles.push({
         x: mx, y: my, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6,
         r: Math.random() * 2.5 + 2, life: 1, c: Math.random() < .35 ? '255, 45, 149' : '0, 123, 167'
